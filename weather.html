@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>KISAN MITRA — Smart Farming App</title>
+  <style>
+    
+    
+    :root {
+      --bg: #f7fbf3;
+      --card: #ffffff;
+      --accent: #38c33f;
+      --muted: #6b6b6b;
+    }
+    * { box-sizing: border-box; font-family: "Segoe UI", Roboto, Arial, sans-serif }
+    body { margin:0; background:var(--bg); color:#1b1b1b; padding:16px; }
+    header { display:flex; align-items:center; justify-content:space-between; }
+    .brand { display:flex; align-items:center; gap:12px; }
+    .logo { width:56px; height:56px; border-radius:12px; background:linear-gradient(135deg,var(--accent),#e9ece9);
+      display:flex; align-items:center; justify-content:center; color:white; font-weight:700; font-size:20px;
+    }
+    h1 { margin:0; font-size:18px; }
+    p.subtitle { margin:0; color:var(--muted); font-size:13px; }
+    main { margin-top:18px; }
+    .card { background:var(--card); border-radius:14px; padding:14px; box-shadow:0 6px 18px rgba(10,10,10,0.04); margin-bottom:12px; }
+    .language-row { display:flex; gap:8px; }
+    .lang-btn { padding:8px 12px; border-radius:10px; border:1px solid #e6e6e6; background:white; cursor:pointer; font-weight:600; }
+    .lang-btn.active { border-color:var(--accent); background:#d3dbd3; color:var(--accent); }
+    .dashboard { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-top:10px; }
+    .tile { min-height:110px; border-radius:12px; padding:14px; background:linear-gradient(135deg,#fff,#fafafa);
+      box-shadow:0 4px 12px rgba(0,0,0,0.03);
+    }
+    .tile h3 { margin:0; font-size:16px; }
+    .tile p { margin:0; color:var(--muted); font-size:13px; }
+    .apply-btn { padding:8px 10px; background:var(--accent); color:white; border:none; border-radius:8px; cursor:pointer; }
+    .advice { background:#fffbe6; padding:10px; border-radius:10px; margin-top:10px; color:#5a4b00; font-weight:600; }
+    footer { margin-top:18px; color:var(--muted); font-size:13px; text-align:center; }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">🌱</div>
+      <div>
+        <h1 id="appTitle">KISAN MITRA </h1>
+        <p class="subtitle" id="tagline">Your Smart Farming Friend</p>
+      </div>
+    </div>
+    <div class="language-row" id="langRow"></div>
+  </header>
+
+  <main>
+    <section id="home" class="card">
+      <div style="display:flex; align-items:center; justify-content:space-between">
+        <div>
+          <div class="big-text"  id="welcome">Welcome, Farmer</div>
+          <div class="small" id="selectedLocation">Location: Unknown</div>
+        </div>
+      </div>
+
+      <div style="margin:16px 0; display:flex; gap:8px; max-width:320px;">
+        <input type="text" id="locationInput" placeholder="Enter your city or village" 
+          style="flex-grow:1; padding:8px; border-radius:8px; border:1px solid #ccc;"/>
+        <button id="getWeatherBtn" class="apply-btn">Get Info</button>
+      </div>
+
+      <div class="dashboard">
+        <div class="tile" id="weatherTile">
+          <h2 id="lblWeather">Weather / मौसम / ಹವಾಮಾನ</h2>
+          <div id="weatherContent"><p>Enter location and click Get Info</p></div>
+        </div>
+        <div class="tile" id="cropTile">
+          <h2 id="lblCrop">Crop Doctor / फसल डॉक्टर / ಬೆಳೆ ವೈದ್ಯ</h2>
+          <p id="cropContent"><h4> Kisan Call Centre (KCC) </h4>
+            <ul>
+<li>Toll-Free Number: 1800-180-1551 or 1551</li>
+<li>Availability: 6:00 AM to 10:00 PM</li>
+<li>Services: Provides guidance on all aspects of agriculture and allied sectors, including crop management, pest control, and government schemes.</li>
+<li>Languages: Available in 22 local languages.</li></ul></p>
+        </div>
+        <div class="tile" id="schemesTile">
+          <h2 id="lblSchemes">Govt Schemes / योजनाएं / ಯೋಜನೆಗಳು</h2>
+
+          <ul id="schemesList"><li>Find & apply(only for states)</li></ul>
+        </div>
+        <div class="tile" id="marketTile">
+          <h2 id="lblMarket">Market Prices / मंडी भाव / ಮಾರುಕಟ್ಟೆ ಬೆಲೆ</h2>
+          <p id="marketContent">Nearest mandi rates will appear</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>Prototype — integrate real ML and secured APIs in production.</footer>
+
+  <script>
+    // 🌾 CONFIG
+    const API_KEY = "2f40d95657f62b9755fa4aa3f10074b9"; // 👉 Replace with your OpenWeatherMap key
+
+    // 🌐 Translations
+    const translations = {
+      en:{
+        appTitle:"KISAN MITRA",
+        tagline:"Your Smart Farming Friend",
+        welcome:"Welcome, Farmer",
+        locationLabel:"Location:",
+        weatherSub:"Local forecast and alerts",
+        cropAdvice:{
+          Delhi:"Keep an eye out for aphids on your wheat crops.",
+          Mumbai:"Ensure proper drainage for your rice fields.",
+          Bengaluru:"Apply neem-based pesticide for pest control.",
+          Hyderabad:"Use drip irrigation for efficient water use.",
+          Kolkata:"Test soil pH before fertilizing.",
+          Chennai:"Plant drought-resistant crops during summer.",
+          Jaipur:"Use mulch to retain soil moisture."
+        },
+        schemes:{
+AndhraPradesh: [
+    "YSR Rythu Bharosa",
+    "Pradhan Mantri Fasal Bima Yojana",
+    "Soil Health Card Scheme"
+  ],
+  ArunachalPradesh: [
+    "Rashtriya Krishi Vikas Yojana",
+    "Kisan Credit Card (KCC)",
+    "Organic Farming Subsidy"
+  ],
+  Assam: [
+    "Assam Agriculture Scheme",
+    "Crop Insurance Scheme",
+    "Krishi Input Subsidy"
+  ],
+  Bihar: [
+    "Bihar Farmer Loan Waiver",
+    "PM Kisan Samman Nidhi",
+    "Soil Health Card Scheme"
+  ],
+  Chhattisgarh: [
+    "CG Krishi Yojana",
+    "Pradhan Mantri Fasal Bima Yojana",
+    "Rashtriya Krishi Vikas Yojana"
+  ],
+  Goa: [
+    "Goa Agriculture Support",
+    "Organic Farming Subsidy",
+    "Farmer Loan Assistance"
+  ],
+  Gujarat: [
+    "Gujarat Farm Loan Waiver",
+    "Organic Farming Subsidy",
+    "Kisan Credit Card (KCC)"
+  ],
+  Haryana: [
+    "Haryana Crop Insurance Scheme",
+    "Soil Health Card Scheme",
+    "Kisan Credit Card (KCC)"
+  ],
+  HimachalPradesh: [
+    "Himachal Pradesh Agriculture Scheme",
+    "PM Fasal Bima Yojana",
+    "Rashtriya Krishi Vikas Yojana"
+  ],
+  Jharkhand: [
+    "Jharkhand Agriculture Scheme",
+    "Crop Insurance Scheme",
+    "Soil Health Card Scheme"
+  ],
+  Karnataka: [
+    "Karnataka Farm Loan Waiver",
+    "Organic Farming Scheme",
+    "Rashtriya Krishi Vikas Yojana"
+  ],
+  Kerala: [
+    "Kerala Agriculture Development Scheme",
+    "Pradhan Mantri Fasal Bima Yojana",
+    "Kisan Credit Card (KCC)"
+  ],
+  MadhyaPradesh: [
+    "MP Farm Loan Waiver",
+    "Organic Farming Subsidy",
+    "Soil Health Card Scheme"
+  ],
+  Maharashtra: [
+    "National Crop Insurance Scheme",
+    "Subsidy on Fertilizers",
+    "Krishi Samruddhi Yojana"
+  ],
+  Manipur: [
+    "Manipur Agriculture Support",
+    "Crop Insurance Scheme",
+    "Organic Farming Incentive"
+  ],
+  Meghalaya: [
+    "Meghalaya Farmer Scheme",
+    "PM Kisan Samman Nidhi",
+    "Soil Health Card Scheme"
+  ],
+  Mizoram: [
+    "Mizoram Agriculture Scheme",
+    "Crop Insurance Scheme",
+    "Kisan Credit Card (KCC)"
+  ],
+  Nagaland: [
+    "Nagaland Farm Support",
+    "Organic Farming Subsidy",
+    "Pradhan Mantri Fasal Bima Yojana"
+  ],
+  Odisha: [
+    "Odisha Agriculture Development Scheme",
+    "Crop Insurance Scheme",
+    "Soil Health Card Scheme"
+  ],
+  Punjab: [
+    "Punjab Crop Insurance Scheme",
+    "Kisan Credit Card (KCC)",
+    "Organic Farming Subsidy"
+  ],
+  Rajasthan: [
+    "Rajasthan Solar Pumps Subsidy",
+    "Crop Insurance Program",
+    "Pradhan Mantri Fasal Bima Yojana"
+  ],
+  Sikkim: [
+    "Sikkim Organic Farming Scheme",
+    "Crop Insurance Scheme",
+    "Soil Health Card Scheme"
+  ],
+  TamilNadu: [
+    "Tamil Nadu Agriculture Scheme",
+    "Water Conservation Program",
+    "Farmer Pension Scheme"
+  ],
+  Telangana: [
+    "Rythu Bandhu Scheme",
+    "Micro Irrigation Subsidy",
+    "Indira Solar Giri Jal Vikasam Scheme"
+  ],
+  Tripura: [
+    "Tripura Farmer Support",
+    "Crop Insurance Scheme",
+    "Organic Farming Subsidy"
+  ],
+  UttarPradesh: [
+    "Pradhan Mantri Kisan Samman Nidhi",
+    "Soil Health Card Scheme",
+    "Krishi Input Subsidy Scheme"
+  ],
+  Uttarakhand: [
+    "UK Agriculture Development Scheme",
+    "Crop Insurance Scheme",
+    "Kisan Credit Card (KCC)"
+  ],
+  WestBengal: [
+    "West Bengal Krishi Unnayan Yojana",
+    "Farmer Pension Scheme",
+    "Soil Health Card Scheme"
+  ],
+  JammuAndKashmir: [
+    "J&K Farmer Assistance Program",
+    "Crop Insurance Scheme",
+    "Kisan Credit Card (KCC)"
+  ],
+  Ladakh: [
+    "Ladakh Agriculture Support",
+    "Organic Farming Subsidy",
+    "Pradhan Mantri Fasal Bima Yojana"
+  ]
+        }
+      }
+    };
+
+    const t = translations.en;
+
+    // 🟢 Fetch Weather Data on Button Click
+    document.getElementById("getWeatherBtn").addEventListener("click", async () => {
+      const location = document.getElementById("locationInput").value.trim();
+      const weatherContent = document.getElementById("weatherContent");
+      const selectedLocation = document.getElementById("selectedLocation");
+      const schemesList = document.getElementById("schemesList");
+
+      if (!location) {
+        weatherContent.innerHTML = `<p style="color:red;">⚠️ Please enter a location first.</p>`;
+        return;
+      }
+
+      selectedLocation.textContent = `${t.locationLabel} ${location}`;
+      weatherContent.innerHTML = `<p>⏳ Fetching weather data...</p>`;
+
+      try {
+        // 🌍 Fetch from OpenWeatherMap API
+        const res = await fetch(`https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(location)}&appid=${API_KEY}&units=metric`);
+        if (!res.ok) throw new Error("City not found");
+        const data = await res.json();
+
+        // 🌡️ Display weather details
+        const temp = data.main.temp;
+        const desc = data.weather[0].description;
+        const icon = data.weather[0].icon;
+
+        weatherContent.innerHTML = `
+          <div style="display:flex; align-items:center; justify-content:space-between;">
+            <div>
+              <div style="font-size:44px; font-weight:700;">${temp}°C</div>
+              <div>${desc}</div>
+            </div>
+            <div><img src="https://openweathermap.org/img/wn/${icon}@2x.png" alt="icon"></div>
+          </div>
+        `;
+
+        // 🧠 Farming advice
+        const advice = t.cropAdvice[location] || "Tip: Keep soil healthy and monitor pests regularly.";
+        weatherContent.innerHTML += `<div class="advice">${advice}</div>`;
+
+        // 📜 Govt Schemes
+        const schemes = t.schemes[location];
+        if (schemes) {
+          schemesList.innerHTML = schemes.map(s => `<li>${s}</li>`).join("");
+        } else {
+          schemesList.innerHTML = `<li>No specific schemes found for this area.</li>`;
+        }
+
+        // 💰 Market sample data
+        document.getElementById("marketContent").innerHTML = `
+          <ul>
+           <h3> <li>Tomato: ₹25/kg</li>
+            <li>Onion: ₹30/kg</li>
+            <li>Potato: ₹40/kg</li></h3>
+          </ul>
+        `;
+
+      } catch (err) {
+        console.error(err);
+        weatherContent.innerHTML = `<p style="color:red;">⚠️ Unable to fetch weather data. Check city or API key.</p>`;
+      }
+    });
+  </script>
+</body>
+</html>
